@@ -6113,6 +6113,16 @@ auto SectionTitle = [](const char* t) {
                 ImGui::Checkbox(oxorany("Enable Aimbot"), &Vars.Aimbot);
                 ImGui::Spacing();
                 ImGui::Checkbox(oxorany("Silent Aim"), &SilentAim);
+                ImGui::Spacing();
+                ImGui::TextUnformatted(oxorany("Aim Mode"));
+                if (ImGui::RadioButton(oxorany("FOV"), Vars.aimMode == 0)) Vars.aimMode = 0;
+                ImGui::SameLine();
+                if (ImGui::RadioButton(oxorany("180"), Vars.aimMode == 1)) Vars.aimMode = 1;
+                ImGui::SameLine();
+                if (ImGui::RadioButton(oxorany("360"), Vars.aimMode == 2)) Vars.aimMode = 2;
+                if (Vars.aimMode == 0) {
+                    ImGui::SliderFloat(oxorany("FOV Size"), &Vars.AimFov, 0.0f, 600.0f, "%.0f");
+                }
             }
 
             // =====================================================

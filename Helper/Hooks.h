@@ -253,7 +253,7 @@ float PatrolDurationTimer = 0.0f;
 //const bool antiInvisible = true;
 
     float oimkill = 0.5f;
-    float AimFov = 10.0f;
+    float AimFov = 150.0f;
     float CrosshairRange = 10.0f;
     float TelekillMaxDistance = 10.0f;
     float TelekillMaxDistancee = 9.5f;
