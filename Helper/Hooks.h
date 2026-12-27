@@ -5413,24 +5413,24 @@ void get_players()
        // AI
 
 
-RunDisableSpeedTimeLogic();
+; //RIOS-OFF RunDisableSpeedTimeLogic (movement/util removed - only ESP/AimBot/SilentAim kept)
 
     if (Vars.AITelekill)
-    RunAITelekill();
+    ; //RIOS-OFF RunAITelekill (movement/util removed - only ESP/AimBot/SilentAim kept)
  if (Vars.AITelekille)
-    RunAITelekille();
+    ; //RIOS-OFF RunAITelekille (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 //
 if (Vars.Upfly)
-  RunFlyPlayer();
+  ; //RIOS-OFF RunFlyPlayer (movement/util removed - only ESP/AimBot/SilentAim kept)
 // Ninja
 
 if (Vars.Ninja)
-      RunNinja();
+      ; //RIOS-OFF RunNinja (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 if (Vars.move)
-  Runmove();
+  ; //RIOS-OFF Runmove (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 
@@ -5438,46 +5438,46 @@ if (Vars.move)
 // Map
 
  if (Vars.Map)
-    RunMap();
+    ; //RIOS-OFF RunMap (movement/util removed - only ESP/AimBot/SilentAim kept)
  
 
 
 if (Vars.Flyani)
-    RunFlyani();
+    ; //RIOS-OFF RunFlyani (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 // Sky
 
 if (Vars.SkyLaunch)
-    RunSkyLaunch();
+    ; //RIOS-OFF RunSkyLaunch (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 if (Vars.flyxnx)
-      ApplyFlyMap();
+      ; //RIOS-OFF ApplyFlyMap (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 
  if (Vars.EnemyOrbit)
-     RunEnemyOrbit();
+     ; //RIOS-OFF RunEnemyOrbit (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 if (Vars.PingPong)
- RunPingPongToss();
+ ; //RIOS-OFF RunPingPongToss (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 
 if (Vars.SpinBot)
- RunSpinBot();
+ ; //RIOS-OFF RunSpinBot (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 // 360
 
 if (Vars.SpinCamera)
-RunSpinCamera();
+; //RIOS-OFF RunSpinCamera (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
  // FLY
  if (Vars.fly)
-    RunFly();
+    ; //RIOS-OFF RunFly (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 // =========
 /*
@@ -5488,44 +5488,44 @@ if (autorevive)
         AutoExecute();
 */
 
-RunInvisible();
+; //RIOS-OFF RunInvisible (movement/util removed - only ESP/AimBot/SilentAim kept)
 
-RunClearAntiu();
+; //RIOS-OFF RunClearAntiu (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 //RunAutoTelekillLogic();       // 👈 زيدها هنا
 //RunAutoUndergroundLogic();
 
 
 // استدعاء الدالة مباشرة مع باقي المودات
-RunTeleportMark();
+; //RIOS-OFF RunTeleportMark (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 //UpdateRoundTimer();
 
 //RunFlyUltra();
 
 // أضف هاد السطر في الحلقة الرئيسية (Loop)
-UpdateSpeedhack();
+; //RIOS-OFF UpdateSpeedhack (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
-RunPrepareZone();
+; //RIOS-OFF RunPrepareZone (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
-RunForceFPS();
+; //RIOS-OFF RunForceFPS (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 //RunBlacklistAndWorkshop();
 
-RunFlyGlider();
+; //RIOS-OFF RunFlyGlider (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 if (Vars.FlyAir)
-    RunFlyAir();
+    ; //RIOS-OFF RunFlyAir (movement/util removed - only ESP/AimBot/SilentAim kept)
 
 
 
 if (Vars.Underground)
-    RunUndergroundKill();
+    ; //RIOS-OFF RunUndergroundKill (movement/util removed - only ESP/AimBot/SilentAim kept)
 
-RunGhostPatch();
+; //RIOS-OFF RunGhostPatch (movement/util removed - only ESP/AimBot/SilentAim kept)
    // Under
 
 
@@ -5596,7 +5596,7 @@ RunGhostPatch();
        //UpdateCHECKPLAYER(); 
         //UpdateCHECKPLAYER();
 
-UpdateAutoSwitchAWM();
+; //RIOS-OFF UpdateAutoSwitchAWM (movement/util removed - only ESP/AimBot/SilentAim kept)
     
             }
 
