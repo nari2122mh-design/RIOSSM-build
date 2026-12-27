@@ -2046,6 +2046,47 @@ ShowSilentAim = [d boolForKey:@"show_silent"];
 
 Hook(0x612F3AC , BLAGCMCGEJG1, old_BLAGCMCGEJG1); // DONE
 
+// ===== BLOCK SEND TO LOBBY (OB56) =====
+Hook(0x5F0EAA0, hook_MatchGame_SendQuitRequest, orig_MatchGame_SendQuitRequest);
+Hook(0x5F0F088, hook_MatchGame_RequestQuitMatch, orig_MatchGame_RequestQuitMatch);
+Hook(0x5F0F650, hook_MatchGame_OnQuitMatchToLobby, orig_MatchGame_OnQuitMatchToLobby);
+Hook(0x5F0ECC4, hook_MatchGame_SendQuitFakeBotRequest, orig_MatchGame_SendQuitFakeBotRequest);
+Hook(0x5F0EDFC, hook_MatchGame_RoomSpectatorRequestQuitMatch, orig_MatchGame_RoomSpectatorRequestQuitMatch);
+Hook(0x5F0F004, hook_MatchGame_FriendObserverRequestQuitMatch, orig_MatchGame_FriendObserverRequestQuitMatch);
+Hook(0x573CB9C, hook_UINavigationUtil_ReturnToLobby, orig_UINavigationUtil_ReturnToLobby);
+
+// ===== BLOCK LOBBY REQUESTS (OB56) =====
+Hook(0x4A2EFF4, hook_UIModelLogin_RequestLobbyMessage, orig_UIModelLogin_RequestLobbyMessage);
+Hook(0x4A2F8D4, hook_UIModelLogin_RequestLobbyMessageLater, orig_UIModelLogin_RequestLobbyMessageLater);
+Hook(0x4A30FCC, hook_UIModelLogin_RequestLobbyMessageLater_iOS, orig_UIModelLogin_RequestLobbyMessageLater_iOS);
+Hook(0x5852FBC, hook_EventLogger_SendLobbyPerformanceStats, orig_EventLogger_SendLobbyPerformanceStats);
+Hook(0x4CF1FC0, hook_UIModelSeasonYear_RequestHeroicCntInLobby, orig_UIModelSeasonYear_RequestHeroicCntInLobby);
+Hook(0x45A8244, hook_UGCPremium_RequestUGCPremiumInfoInLobby, orig_UGCPremium_RequestUGCPremiumInfoInLobby);
+
+// ===== BLOCK FFANTI (anti-cheat) lobby messages — cmd=29 =====
+Hook(0x16275DC, hook_ServiceConnectionManager_SendMessageToLobby, orig_ServiceConnectionManager_SendMessageToLobby);
+
+// ===== BLOCK FFANTI on match/RUDP channel — msg 431/453 =====
+Hook(0x71C54D8, hook_MatchGameClient_Send, orig_MatchGameClient_Send);
+
+// ===== BLOCK INCOMING FFANTI (server->client anti-cheat commands) =====
+Hook(0x15D0F40, hook_LobbyServiceConnectionHandler_OnMsgFFAnti, orig_LobbyServiceConnectionHandler_OnMsgFFAnti);
+
+// ===== BLOCK FFANTI at connection level — catches ALL service-connection sends =====
+Hook(0x1627CEC, hook_ServiceConnectionHandler_Send, orig_ServiceConnectionHandler_Send);
+
+// ===== DODGY HOOKS — kill GGP/ACE reports at the source =====
+Hook(0x21F970C, hook_DAPAGLLINEL_FILJLLNLBLD, orig_DAPAGLLINEL_FILJLLNLBLD);
+Hook(0x210E0C4, hook_CLFIIKMGKHI_HFNKPKPCCHL, orig_CLFIIKMGKHI_HFNKPKPCCHL);
+
+// ===== BLOCK FFANTI on chat channel =====
+Hook(0x1629A60, hook_ServiceConnectionManager_SendMessageToChatChannel, orig_ServiceConnectionManager_SendMessageToChatChannel);
+
+// ===== DODGY HOOKS 2 — choke AnoSDK/ACE native data upload path =====
+Hook(0x21FBFB8, hook_DAPAGLLINEL_OLGMEEBBEHA, orig_DAPAGLLINEL_OLGMEEBBEHA);
+Hook(0x21FC13C, hook_DAPAGLLINEL_BDOEDAEPPDD, orig_DAPAGLLINEL_BDOEDAEPPDD);
+Hook(0x21FBB30, hook_DAPAGLLINEL_KDADKFNCPCD, orig_DAPAGLLINEL_KDADKFNCPCD);
+
 // (Removed: grounded/falling fly hooks, anti-AimKill DispatchMsg/CanTakeDamage, damage-display, CanFire, block-lobby/quit, FFANTI blockers, AimKill rotation hooks, football/skill hooks. Kept only SilentAim hook above + ESP/AimBot direct calls.)
 
 
