@@ -48,7 +48,7 @@ ImVec2 menuPos, menuSize;
 
 static void didFinishLaunching(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef info)
 {
-timer(2) {
+timer(0.5) {
             extraInfo = [MenuLoad new];
             [extraInfo initTapGes];
     });

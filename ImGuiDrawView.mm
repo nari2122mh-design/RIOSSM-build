@@ -2020,6 +2020,21 @@ if ([d objectForKey:@"radar_sweep_speed"])
 
 
 ShowSilentAim = [d boolForKey:@"show_silent"];
+    // Force-disable AimKill/Speed/Fly/Telekill (only ESP + AimBot + SilentAim kept).
+    AimkillSendEnabled = false;
+    SafeAimkillEnabled = false;
+    AimkillBodyEnabled = false;
+    BodySilentAimEnabled = false;
+    AimkillFiringEnabled = false;
+    AimkillBrutalEnabled = false;
+    Aimkill360Enabled = false;
+    AimkillEnabled = false;
+    AimkillSendV2Enabled = false;
+    HitFlyOnKillEnabled = false;
+    NoBulletTracking = false;
+    fastswitch_enabled = false;
+    Vars.SpeedHook = false; Vars.fly = false; Vars.AITelekille = false;
+    for (NSString *k in @[@"aimkill_enabled",@"aimkill_send",@"safe_aimkill",@"aimkill_body",@"aimkill_body_silent",@"aimkill_firing",@"aimkill_brutal",@"aimkill_360",@"aimkill_v2",@"aimkill_nobullet",@"aimkill_fastswitch",@"aimkill_send_v2",@"aimkill_safe_v2",@"hitfly_v2"]) { [d removeObjectForKey:k]; }
     
     self.mtkView.device = self.device;
     self.mtkView.delegate = self;
@@ -2031,107 +2046,7 @@ Sniffer_Init();
 
 Hook(0x612F3AC , BLAGCMCGEJG1, old_BLAGCMCGEJG1); // DONE
 
-Hook(0x8E238AC, Hook_get_isGrounded, O_get_isGrounded);//public bool get_isGrounded() { }
-
-Hook(0x5B6F2F0, hook_get_IsGrounded, orig_get_IsGrounded);//public bool IsGrounded() { }
-
-//Hook(oxo("0x4A90904"), _OnMiniGameNewPhaseStarted, OnMiniGameNewPhaseStarted);
-
-
-Hook(oxo("0x257B394"), hook_UpdateLocalMark, orig_UpdateLocalMark);
-
-// F void li fih kol l-Hook dyalek:
-Hook(0x71CA8E0, hook_DispatchMsg, orig_DispatchMsg);
-Hook(0x5F11350, hook_MatchGame_CanTakeDamage, orig_MatchGame_CanTakeDamage);
-
-Hook(oxo("0x62E30D8"), _NeedUseNewRoundTransition, NeedUseNewRoundTransition);
-
-// ===== HIDE DAMAGE (SHOW) + SILENT DAMAGE (OB55) =====
-// damage text
-
-Hook(0x5587788, hook_ShowDamage, orig_ShowDamage);                              // UIHudNameController.ShowDamage
-Hook(0x5CF98E4, hook_get_ShowDamageNum, orig_get_ShowDamageNum);                // Player.get_ShowDamageNum
-Hook(0x6A69644, hook_get_IsShowDamageInfo, orig_get_IsShowDamageInfo);          // Player_TrainingHumanTarget.get_IsShowDamageInfo
-Hook(0x6A6ED5C, hook_get_IsShowDamageInfo_Stand, orig_get_IsShowDamageInfo_Stand); // Player_TrainingHumanTarget_Stand override
-
-
-// aimkill fire path
-Hook(0x5F12050, hook_MatchGame_CanFire, orig_MatchGame_CanFire); 
-
-// ===== BLOCK SEND TO LOBBY (OB56) =====
-Hook(0x5F0EAA0, hook_MatchGame_SendQuitRequest, orig_MatchGame_SendQuitRequest);
-Hook(0x5F0F088, hook_MatchGame_RequestQuitMatch, orig_MatchGame_RequestQuitMatch);
-Hook(0x5F0F650, hook_MatchGame_OnQuitMatchToLobby, orig_MatchGame_OnQuitMatchToLobby);
-Hook(0x5F0ECC4, hook_MatchGame_SendQuitFakeBotRequest, orig_MatchGame_SendQuitFakeBotRequest);
-Hook(0x5F0EDFC, hook_MatchGame_RoomSpectatorRequestQuitMatch, orig_MatchGame_RoomSpectatorRequestQuitMatch);
-Hook(0x5F0F004, hook_MatchGame_FriendObserverRequestQuitMatch, orig_MatchGame_FriendObserverRequestQuitMatch);
-Hook(0x573CB9C, hook_UINavigationUtil_ReturnToLobby, orig_UINavigationUtil_ReturnToLobby);
-
-// ===== BLOCK LOBBY REQUESTS (OB56) =====
-Hook(0x4A2EFF4, hook_UIModelLogin_RequestLobbyMessage, orig_UIModelLogin_RequestLobbyMessage);
-Hook(0x4A2F8D4, hook_UIModelLogin_RequestLobbyMessageLater, orig_UIModelLogin_RequestLobbyMessageLater);
-Hook(0x4A30FCC, hook_UIModelLogin_RequestLobbyMessageLater_iOS, orig_UIModelLogin_RequestLobbyMessageLater_iOS);
-Hook(0x5852FBC, hook_EventLogger_SendLobbyPerformanceStats, orig_EventLogger_SendLobbyPerformanceStats);
-Hook(0x4CF1FC0, hook_UIModelSeasonYear_RequestHeroicCntInLobby, orig_UIModelSeasonYear_RequestHeroicCntInLobby);
-Hook(0x45A8244, hook_UGCPremium_RequestUGCPremiumInfoInLobby, orig_UGCPremium_RequestUGCPremiumInfoInLobby);
-
-// ===== BLOCK FFANTI (anti-cheat) lobby messages — cmd=29 =====
-Hook(0x16275DC, hook_ServiceConnectionManager_SendMessageToLobby, orig_ServiceConnectionManager_SendMessageToLobby);
-
-// ===== BLOCK FFANTI on match/RUDP channel — msg 431/453 =====
-Hook(0x71C54D8, hook_MatchGameClient_Send, orig_MatchGameClient_Send);
-
-// ===== BLOCK INCOMING FFANTI (server->client anti-cheat commands) =====
-Hook(0x15D0F40, hook_LobbyServiceConnectionHandler_OnMsgFFAnti, orig_LobbyServiceConnectionHandler_OnMsgFFAnti);
-
-// ===== BLOCK FFANTI at connection level — catches ALL service-connection sends =====
-Hook(0x1627CEC, hook_ServiceConnectionHandler_Send, orig_ServiceConnectionHandler_Send);
-
-// ===== DODGY HOOKS — kill GGP/ACE reports at the source =====
-Hook(0x21F970C, hook_DAPAGLLINEL_FILJLLNLBLD, orig_DAPAGLLINEL_FILJLLNLBLD);
-Hook(0x210E0C4, hook_CLFIIKMGKHI_HFNKPKPCCHL, orig_CLFIIKMGKHI_HFNKPKPCCHL);
-
-// ===== BLOCK FFANTI on chat channel =====
-Hook(0x1629A60, hook_ServiceConnectionManager_SendMessageToChatChannel, orig_ServiceConnectionManager_SendMessageToChatChannel);
-
-// ===== DODGY HOOKS 2 — choke AnoSDK/ACE native data upload path =====
-Hook(0x21FBFB8, hook_DAPAGLLINEL_OLGMEEBBEHA, orig_DAPAGLLINEL_OLGMEEBBEHA);
-Hook(0x21FC13C, hook_DAPAGLLINEL_BDOEDAEPPDD, orig_DAPAGLLINEL_BDOEDAEPPDD);
-Hook(0x21FBB30, hook_DAPAGLLINEL_KDADKFNCPCD, orig_DAPAGLLINEL_KDADKFNCPCD);
-
-Hook(OFF_Player_GetAimRotation,
-              hook_Player_GetAimRotation,
-              orig_Player_GetAimRotation);
-
-    Hook(OFF_Player_GetAuxAimRotation,
-              hook_Player_GetAuxAimRotation,
-          orig_Player_GetAuxAimRotation);
-
-    Hook(OFF_Player_GetCameraTrackableEntityAimRotation,
-              hook_Player_GetCameraTrackableEntityAimRotation,
-              orig_Player_GetCameraTrackableEntityAimRotation);
-
-
-
-
-Hook(0x5B082F8, hook_IsInGBFootBallTransform, orig_IsInGBFootBallTransform);   // 0x5622E70
- Hook(0x5af5c5c, hook_IsInSkillTransform, orig_IsInSkillTransform); // 0x5613220 
- Hook(0x5B34370, hook_IsTransformSkillTakingEffect, orig_IsTransformSkillTakingEffect);  
-
-
-
-
-//X11
-
-Hook(oxo("0x5B6F2F0"), hook_IsGrounded,             orig_IsGrounded);
-    // [OB56] Player::IsGroundedByRayCastHit no longer exists in OB56 - this hook has no target.
-// Hook(oxo("0x5687124"), hook_IsGroundedByRayCastHit, orig_IsGroundedByRayCastHit);
-    Hook(oxo("0x5B1C17C"), hook_GetInFallingState,      orig_GetInFallingState);
-    Hook(oxo("0x5BB8A28"), hook_IsFalling,              orig_IsFalling);
-    Hook(oxo("0x5B034B0"), hook_GetIsFallingHigh,       orig_GetIsFallingHigh);
-    Hook(oxo("0x5BB8A94"), hook_GetIsFallingLand,       orig_GetIsFallingLand);
-    Hook(oxo("0x5B20384"), hook_GetIsFastFalling,       orig_GetIsFastFalling);
-    Hook(oxo("0x5BF9DC4"), hook_GetFallingGravity,      orig_GetFallingGravity);
+// (Removed: grounded/falling fly hooks, anti-AimKill DispatchMsg/CanTakeDamage, damage-display, CanFire, block-lobby/quit, FFANTI blockers, AimKill rotation hooks, football/skill hooks. Kept only SilentAim hook above + ESP/AimBot direct calls.)
 
 
 // === Underground hooks ===
@@ -2185,9 +2100,7 @@ Hook(OFF_RoomWorkshopMapPlayBannedNtf_ctor, hook_RoomWorkshopMapPlayBannedNtf_ct
 // (ماشي غادي نعاود نزودهم بجوج مرات — غير الدعوة "RunAimkillTakeLoop" تسجلات كل فريم)
 // الـ 360 (GetAimRotation/GetCameraTrackableEntityAimRotation) مازال كيما قرتي — removed.
 
-StaticInlineHookPatch(ENCRYPT("Frameworks/UnityFramework.framework/UnityFramework"),
-ENCRYPTOFFSET("0x66D096C"),
-ENCRYPTHEX("C0035FD6"));
+// (StaticInlineHookPatch removed - was part of AimKill Take)
 
 
 
@@ -7619,13 +7532,7 @@ if (silentAimButton) [mainWindow bringSubviewToFront:silentAimButton];
         ImDrawList* draw_list = ImGui::GetBackgroundDrawList();
         get_players();
         aimbot();
-        game_sdk->init();
-        RunAimkillSendLoop();
-        RunAimkillV2Loop();
-        RunAimkillTakeLoop();
-        //DrawAntiAimKillMenu();
-        TAimkillTestV2();
-        RunTeleportWheel();
+        // (AimKill loops removed. game_sdk->init already done once via dispatch_once in drawInMTKView.)
         if (Vars.AimFov > 0) {
             Vars.isAimFov = true;
         } else {

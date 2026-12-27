@@ -82,19 +82,13 @@ inline uintptr_t getAbsoluteAddress(const char *fileName, uintptr_t address) {
 // ==================== getRealOffset (محدث لـ OB53) ====================
 inline uint64_t getRealOffset(uint64_t offset) {
     static uint64_t unityBase = 0;
-    static bool checked = false;
-    
-    if (!checked) {
-        // البحث عن UnityFramework أولاً (لـ OB53+)
+    if (unityBase == 0) {
         unityBase = getAbsoluteAddress("UnityFramework", 0);
-        if (unityBase == 0) {
-            // إذا مالقيناش UnityFramework، استعمل Main Executable (لـ OB52 وأقدم)
-            unityBase = getAbsoluteAddress(NULL, 0);
-        }
-        checked = true;
+        // UnityFramework not loaded yet: do NOT cache failure and do NOT
+        // fall back to the main executable (wrong image = crash on call).
+        // Return 0 so guarded callers can bail out safely.
     }
-    
-    return unityBase + offset;
+    return unityBase ? unityBase + offset : 0;
 }
 
 // ==================== vm_write للذاكرة ====================

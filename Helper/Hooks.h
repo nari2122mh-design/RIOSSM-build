@@ -1203,19 +1203,24 @@ return *(bool *)((uint64_t) player + 0x1024);
 
 void *get_gameObject(void *Pthis)
 {
-    return ((void* (*)(void *))getRealOffset(0x8D9AA70))(Pthis);
+    if (!Pthis) return nullptr;
+    auto _fn2 = (void* (*)(void *))getRealOffset(0x8D9AA70);
+    return _fn2 ? _fn2(Pthis) : nullptr;
 }
 
 
 static void *GetWeaponOnHand1(void *local) {
+    if (!local) return nullptr;
     void *(*_GetWeaponOnHand1)(void *local) = (void *(*)(void *))getRealOffset(0x5af9898);
-    return _GetWeaponOnHand1(local);
+    return _GetWeaponOnHand1 ? _GetWeaponOnHand1(local) : nullptr;
 }
 
 
 
 static int GetWeapon(void* weaponHand) {
-    return ((int(*)(void *))getRealOffset(0x60101E8))(weaponHand);
+    if (!weaponHand) return 0;
+    auto _fn = (int(*)(void *))getRealOffset(0x60101E8);
+    return _fn ? _fn(weaponHand) : 0;
 }
 
 void StartWholeBodyFiring(void* player, void* weaponOnHand) {
@@ -1810,9 +1815,9 @@ void* GetEnemyForFarDistance(float maxDist) {
         if (!local) return NULL;
 
         // تم استبدال 0x563CC18 بالاسم المشفر get_players
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(
-            (uintptr_t)(uint64_t)0x5E8B3DC
-        ))(match);
+        auto _getPlayersFn = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFn) return NULL;
+        monoList<void **> *players = _getPlayersFn(match);
 
         if (!players || !players->getItems()) return NULL;
 
@@ -1855,9 +1860,9 @@ void* GetClosestEnemyForTelekill(float& outDistance) {
         if (!local) return NULL;
 
         // تم تعويض 0x563CC18 بنفس الـ Key: "get_players"
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(
-            (uintptr_t)(uint64_t)0x5E8B3DC
-        ))(match);
+        auto _getPlayersFn = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFn) return NULL;
+        monoList<void **> *players = _getPlayersFn(match);
 
         if (!players || !players->getItems())
             return nullptr;
@@ -1903,9 +1908,9 @@ void* GetClosestEnemy() {
         if (!Vars.Aimbot && !Vars.Enable) return NULL;
 
         // 2. Access Players Dictionary - تم تعويض 0x563CC18 بالاسم المشفر
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(
-            (uintptr_t)(uint64_t)0x5E8B3DC
-        ))(match);
+        auto _getPlayersFn = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFn) return NULL;
+        monoList<void **> *players = _getPlayersFn(match);
 
         if (!players || !players->getItems())
             return nullptr;
@@ -2047,9 +2052,9 @@ void *GetClosestEnemysilent()
             return NULL; 
  
         // تم تعويض 0x563CC18 بنفس الـ Key: "get_players"
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(
-            (uintptr_t)(uint64_t)0x5E8B3DC
-        ))(get_MatchGame); 
+        auto _getPlayersFnS = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFnS) return NULL;
+        monoList<void **> *players = _getPlayersFnS(get_MatchGame); 
 
         if (!players || !players->getItems()) 
             return nullptr; 
@@ -2143,7 +2148,9 @@ std::vector<void*> GetMultipleEnemiesSilent(int maxTargets)
             return targetList;
 
         // Khdmnah b monoList ou getRealOffset(0x563CC18) kima f l-code l-qdim
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC))(get_MatchGame);
+        auto _getPlayersFnM = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFnM) return targetList;
+        monoList<void **> *players = _getPlayersFnM(get_MatchGame);
         if (!players || !players->getItems())
             return targetList;
 
@@ -6324,7 +6331,7 @@ void aimbot() {
     if (!playertarget)
         return;
 
-    ImVec2 EnemyLocation = Camera$$WorldToScreen::Regular(GetHitboxPosition(playertarget, Vars.AimHitbox));
+    // (removed unused WorldToScreen call - extra crash surface on bad hitbox data)
     ImColor aimbotColor = ImColor(255, 255, 255);
 
     ProcessAimbot();
@@ -9243,9 +9250,9 @@ static void RunTeleportWheel() {
         }
 
         // 2. Search in all match players' nearby tires (offset 0xB78)
-        monoList<void **> *players = ((monoList<void **>* (*)(void*))getRealOffset(
-            (uintptr_t)(uint64_t)0x5E8B3DC
-        ))(match);
+        auto _getPlayersFn = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
+        if (!_getPlayersFn) return NULL;
+        monoList<void **> *players = _getPlayersFn(match);
         if (players && players->getItems()) {
             int numPlayers = players->getSize();
             for (int i = 0; i < numPlayers && i < 100; i++) {
