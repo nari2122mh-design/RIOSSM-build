@@ -2053,8 +2053,6 @@ void *GetClosestEnemysilent()
         if (!LocalPlayer || !game_sdk->Component_GetTransform(LocalPlayer)) 
             return NULL; 
  
-        if (!Vars.Enable) 
-            return NULL; 
  
         // تم تعويض 0x563CC18 بنفس الـ Key: "get_players"
         auto _getPlayersFnS = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
@@ -2092,7 +2090,7 @@ void *GetClosestEnemysilent()
             // ─── L-FIX HNA ─── 
             // Dima check visibility, makhassch had l-check ykoun facultatif b-false  
             // hit ila kan false ghadi yrj3 enemy mura l-7it 
-            if (!game_sdk->get_isVisible(Player) || !tanghinh::isVisible(Player)) { 
+            if (!game_sdk->get_isVisible(Player)) { 
                 continue; 
             } 
  
@@ -2144,8 +2142,6 @@ std::vector<void*> GetMultipleEnemiesSilent(int maxTargets)
         if (!LocalPlayer || !game_sdk->Component_GetTransform(LocalPlayer))
             return targetList;
 
-        if (!Vars.Enable)
-            return targetList;
 
         // Check dial l-HP dial local player kima f l-bunya l-jdida
         int localHp = game_sdk->GetHp(LocalPlayer);
@@ -2188,7 +2184,7 @@ std::vector<void*> GetMultipleEnemiesSilent(int maxTargets)
             // ─── L-FIX HNA ───
             // Dima check visibility, makhassch had l-check ykoun facultatif b-false 
             // hit ila kan false ghadi yrj3 enemy mura l-7it
-            if (!game_sdk->get_isVisible(Player) || !tanghinh::isVisible(Player)) {
+            if (!game_sdk->get_isVisible(Player)) {
                 continue;
             }
 
@@ -2491,7 +2487,9 @@ void *getItransform(void *itransform) {
 
 static float get_Range(void *pthis)
 {
-    return ((float (*)(void *))getRealOffset(ENCRYPTOFFSET("0x5884080")))(pthis);
+    if (!pthis) return 0.0f;
+    auto _rangeFn = (float (*)(void *))getRealOffset(ENCRYPTOFFSET("0x5884080"));
+    return _rangeFn ? _rangeFn(pthis) : 0.0f;
 }
 
 bool isEnemyInRangeWeapon(void *player, void *enemy, void* weapon)
@@ -2502,6 +2500,7 @@ bool isEnemyInRangeWeapon(void *player, void *enemy, void* weapon)
         Vector3 PlayerHeadPosition = GetHeadPosition(player);
         float distance = Vector3::Distance(PlayerHeadPosition, EnemyHeadPosition);
         float range = get_Range(weapon);
+        if (!(range > 0.0f) || range > 100000.0f) return true;
 
         if (distance <= range) {
             return true;
@@ -2842,6 +2841,7 @@ bool isEnemyInRangeWeapon(void *player, void *enemy, void* weapon)
         Vector3 PlayerHeadPosition = GetHeadPosition(player);
         float distance = Vector3::Distance(PlayerHeadPosition, EnemyHeadPosition);
         float range = get_Range(weapon);
+        if (!(range > 0.0f) || range > 100000.0f) return true;
 
         if (distance <= range) {
             return true;
