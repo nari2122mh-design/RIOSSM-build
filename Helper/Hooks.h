@@ -9251,7 +9251,7 @@ static void RunTeleportWheel() {
 
         // 2. Search in all match players' nearby tires (offset 0xB78)
         auto _getPlayersFn = (monoList<void **>* (*)(void*))getRealOffset(0x5E8B3DC);
-        if (!_getPlayersFn) return NULL;
+        if (!_getPlayersFn) return;
         monoList<void **> *players = _getPlayersFn(match);
         if (players && players->getItems()) {
             int numPlayers = players->getSize();
