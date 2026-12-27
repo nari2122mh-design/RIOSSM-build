@@ -75,6 +75,9 @@ __attribute__((constructor)) static void initialize()
         hideRecordView = nil;
     }
 
+    // Touch pass-through: overlay must never eat game touches (joystick/fire).
+    // Menu input goes through menuTouchView only.
+    [hideRecordView setUserInteractionEnabled:NO];
     [[UIApplication sharedApplication].keyWindow addSubview:hideRecordView];
     
     if (!_vna) {
