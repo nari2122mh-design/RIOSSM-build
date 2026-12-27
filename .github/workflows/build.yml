@@ -1,0 +1,63 @@
+﻿name: Build RIOSSM
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          export THEOS=$HOME/theos
+          [ -d "$THEOS" ] || git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+      - name: Install iOS SDK
+        run: |
+          cd "$THEOS"
+          rm -rf sdks
+          git clone --depth 1 https://github.com/theos/sdks.git sdks
+          ls sdks | grep iPhoneOS | tail -1
+
+      - name: Install ldid (prebuilt)
+        run: |
+          curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_x86_64
+          chmod +x /tmp/ldid
+          sudo cp /tmp/ldid /usr/local/bin/ldid
+          command -v ldid
+
+      - name: Build
+        run: |
+          set -uo pipefail
+          rm -rf .theos
+          make clean || true
+          make THEOS="$HOME/theos" || echo "make non-zero (tolerated: packaging may fail; dylib may be built before packaging)"
+          echo "== built dylibs =="
+          find .theos -name '*.dylib' -exec ls -lh {} \; -exec file {} \; || true
+          echo "== built debs =="
+          find . -name '*.deb' -exec ls -lh {} \; || true
+
+      - name: Collect artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          DYLIB=$(find .theos -name '*.dylib' | head -1 || true)
+          if [ -n "$DYLIB" ]; then cp -v "$DYLIB" out/; fi
+          find ./packages -name '*.deb' -exec cp -v {} out/ \; 2>/dev/null || true
+          find . -maxdepth 2 -name '*.deb' -exec cp -v {} out/ \; 2>/dev/null || true
+          ls -lh out || true
+          test -n "$(ls -A out 2>/dev/null)"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIOSSM-build
+          path: out/*
+          if-no-files-found: error
