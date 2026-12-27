@@ -2033,7 +2033,7 @@ ShowSilentAim = [d boolForKey:@"show_silent"];
     HitFlyOnKillEnabled = false;
     NoBulletTracking = false;
     fastswitch_enabled = false;
-    Vars.SpeedHook = false; Vars.fly = false; Vars.AITelekille = false; Vars.Upfly = false; Vars.Ninja = false; Vars.move = false; Vars.Map = false; Vars.Flyani = false; Vars.SkyLaunch = false; Vars.flyxnx = false; Vars.EnemyOrbit = false; Vars.PingPong = false; Vars.SpinBot = false; Vars.SpinCamera = false; Vars.FlyAir = false; Vars.Underground = false; Vars.AITelekill = false; Vars.TelekillBehind = false; RunInvisibleEnabled = false;
+    Vars.SpeedHook = false; Vars.fly = false; Vars.AITelekille = false; Vars.Upfly = false; Vars.Ninja = false; Vars.move = false; Vars.Map = false; Vars.Flyani = false; Vars.SkyLaunch = false; Vars.flyxnx = false; Vars.EnemyOrbit = false; Vars.PingPong = false; Vars.SpinBot = false; Vars.SpinCamera = false; Vars.FlyAir = false; Vars.Underground = false; Vars.AITelekill = false; Vars.TelekillBehind = false; RunInvisibleEnabled = false; Vars.VisibleCheck = false;
     for (NSString *k in @[@"aimkill_enabled",@"aimkill_send",@"safe_aimkill",@"aimkill_body",@"aimkill_body_silent",@"aimkill_firing",@"aimkill_brutal",@"aimkill_360",@"aimkill_v2",@"aimkill_nobullet",@"aimkill_fastswitch",@"aimkill_send_v2",@"aimkill_safe_v2",@"hitfly_v2"]) { [d removeObjectForKey:k]; }
     
     self.mtkView.device = self.device;

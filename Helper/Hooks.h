@@ -296,7 +296,7 @@ int AimKillSwap = 1;
     ImVec4 boxColor = ImVec4(0.0f, 0.0f, 0.0f, 1.0f);
     float AimSpeed = 9999.0f;
     float localOriginalY = 0.0f;
-    bool VisibleCheck = true;
+    bool VisibleCheck = false;
     bool SilentAim = false;
     bool IgnoreKnocked = true;
     bool skipwall = true;
@@ -1564,7 +1564,7 @@ Vector3 GetBonePosition(void *player, void *(*transformGetter)(void *)) {
     if (!player || !transformGetter)
         return Vector3();
     void *transform = transformGetter(player);
-    return transform ? game_sdk->get_position(game_sdk->Component_GetTransform(transform)) : Vector3();
+    if (!transform || !game_sdk->Component_GetTransform || !game_sdk->get_position) return Vector3(); void *tf2 = game_sdk->Component_GetTransform(transform); return tf2 ? game_sdk->get_position(tf2) : Vector3();
 }
 
 Vector3 GetHitboxPosition(void* player, int hitbox) {
@@ -1585,7 +1585,7 @@ Vector3 GetHitboxPosition(void* player, int hitbox) {
 }
 
 Vector3 getPosition(void *player) {
-    return game_sdk->get_position(game_sdk->Component_GetTransform(player));
+    if (!player || !game_sdk->Component_GetTransform || !game_sdk->get_position) return Vector3::zero(); void *tf3 = game_sdk->Component_GetTransform(player); return tf3 ? game_sdk->get_position(tf3) : Vector3::zero();
 }
 
 static Vector3 GetHeadPosition(void *player) {
@@ -1608,7 +1608,7 @@ static Vector3 GetChestPosition(void *player) {
 
 
 static Vector3 CameraMain(void *player) {
-    return game_sdk->get_position(*(void **)((uint64_t)player + oxo("0x3E8")));
+    if (!player || !game_sdk->get_position) return Vector3::zero(); void *camTf = *(void **)((uint64_t)player + 0x460); if (!camTf) return Vector3::zero(); return game_sdk->get_position(camTf);
 }
 
 Quaternion GetRotationToTheLocation(Vector3 Target, float Height, Vector3 MyEnemy) {
@@ -1664,6 +1664,7 @@ public:
     {
         Vector3 out = Vector3::zero();
         void (*_Transform_GetPosition)(void *transform, Vector3 *out) = (void (*)(void *, Vector3 *))getRealOffset(oxo("0x8DA9FA0"));
+        if (!_Transform_GetPosition || !player) return out;
         _Transform_GetPosition(player, &out);
         return out;
     }
@@ -1675,20 +1676,23 @@ static void Transform_SetPosition(void *transform, Vector3 pos) {
     }
 
     static void *Player_GetHeadCollider(void *player) {
+        if (!player) return nullptr;
         void *(*_Player_GetHeadCollider)(void *players) = (void *(*)(void *))getRealOffset(oxo("0x5B1A3A8"));
-        return _Player_GetHeadCollider(player);
+        return _Player_GetHeadCollider ? _Player_GetHeadCollider(player) : nullptr;
     }
 
     static bool Physics_Raycast(Vector3 camLocation, Vector3 headLocation, unsigned int LayerID, void *collider) {
         bool (*_Physics_Raycast)(Vector3 camLocation, Vector3 headLocation, unsigned int LayerID, void *collider) = (bool (*)(Vector3, Vector3, unsigned int, void *))getRealOffset(oxo("0x696008C"));
+        if (!_Physics_Raycast) return false;
         return _Physics_Raycast(camLocation, headLocation, LayerID, collider);
     }
 
     static bool isVisible(void *enemy) {
         if (enemy != NULL) {
             void *hitObj = NULL;
-            auto Camera = tanghinh::Transform_GetPosition(game_sdk->Component_GetTransform(game_sdk->get_camera()));
-            auto Target = tanghinh::Transform_GetPosition(game_sdk->Component_GetTransform(Player_GetHeadCollider(enemy)));
+            if (!game_sdk->get_camera || !game_sdk->Component_GetTransform) return false; void *camV = game_sdk->get_camera(); if (!camV) return false; void *camTfV = game_sdk->Component_GetTransform(camV); if (!camTfV) return false; void *headColV = Player_GetHeadCollider(enemy); if (!headColV) return false; void *headTfV = game_sdk->Component_GetTransform(headColV); if (!headTfV) return false;
+            auto Camera = tanghinh::Transform_GetPosition(camTfV);
+            auto Target = tanghinh::Transform_GetPosition(headTfV);
             return !Physics_Raycast(Camera, Target, 12, &hitObj);
         }
         return false;
@@ -1798,8 +1802,9 @@ bool isFov(Vector3 vec1, Vector3 vec2, int radius)
 bool isVisible(void *enemy) {
     if (enemy != NULL) {
         void *hitObj = NULL;
-        auto Camera = tanghinh::Transform_GetPosition(game_sdk->Component_GetTransform(game_sdk->get_camera()));
-        auto Target = tanghinh::Transform_GetPosition(game_sdk->Component_GetTransform(tanghinh::Player_GetHeadCollider(enemy)));
+        if (!game_sdk->get_camera || !game_sdk->Component_GetTransform) return false; void *camV2 = game_sdk->get_camera(); if (!camV2) return false; void *camTfV2 = game_sdk->Component_GetTransform(camV2); if (!camTfV2) return false; void *headColV2 = tanghinh::Player_GetHeadCollider(enemy); if (!headColV2) return false; void *headTfV2 = game_sdk->Component_GetTransform(headColV2); if (!headTfV2) return false;
+        auto Camera = tanghinh::Transform_GetPosition(camTfV2);
+        auto Target = tanghinh::Transform_GetPosition(headTfV2);
             return !tanghinh::Physics_Raycast(Camera, Target, 12, &hitObj);
     }
     return false;
@@ -1916,7 +1921,7 @@ void* GetClosestEnemy() {
             return nullptr;
 
         int numPlayers = players->getSize();
-        if (numPlayers <= 0) return NULL;
+        if (numPlayers <= 0 || numPlayers > 256) return NULL;
 
         // 3. Cache Local Data (Performance)
         Vector3 localPos = getPosition(localPlayer);
@@ -3054,12 +3059,14 @@ void RunSpinCamera() {
 void ProcessAimbot() {
     if (Expiry_IsExpired()) return;
     if (!Vars.Aimbot) return;
+    if (!game_sdk->Curent_Match || !game_sdk->GetLocalPlayer) return;
 
     void* match = game_sdk->Curent_Match();
     if (!match) return;
 
     void* local = game_sdk->GetLocalPlayer(match);
     if (!local) return;
+    if (!game_sdk->Component_GetTransform || !game_sdk->Component_GetTransform(local)) return;
 
     void* enemy = GetClosestEnemy();
     if (!enemy) return;
@@ -3077,9 +3084,11 @@ void ProcessAimbot() {
 
     if (enemyPos == Vector3::zero() || camPos == Vector3::zero())
         return;
+    if (fabsf(enemyPos.x) > 100000.0f || fabsf(enemyPos.y) > 100000.0f || fabsf(enemyPos.z) > 100000.0f || fabsf(camPos.x) > 100000.0f || fabsf(camPos.y) > 100000.0f || fabsf(camPos.z) > 100000.0f)
+        return;
 
-    bool fire = game_sdk->get_IsFiring(local);
-    bool scope = game_sdk->get_IsSighting(local);
+    bool fire = game_sdk->get_IsFiring ? game_sdk->get_IsFiring(local) : false;
+    bool scope = game_sdk->get_IsSighting ? game_sdk->get_IsSighting(local) : false;
 
     bool shouldAim =
         Vars.AimWhen == 0 ||
@@ -3091,7 +3100,7 @@ void ProcessAimbot() {
         return;
 
     Quaternion rot = GetRotationToTheLocation(enemyPos, 0.05f, camPos);
-    game_sdk->set_aim(local, rot);
+    if (game_sdk->set_aim) game_sdk->set_aim(local, rot);
 
     
 }
